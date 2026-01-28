@@ -1,0 +1,168 @@
+{
+    "info": {
+        "_postman_id": "c7a8e5a0-1234-5678-9abc-def012345678",
+        "name": "AI Appointment Scheduler",
+        "description": "Collection for testing the AI-Powered Appointment Scheduler backend.",
+        "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    },
+    "item": [
+        {
+            "name": "Health Check",
+            "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                    "raw": "http://127.0.0.1:8000/",
+                    "protocol": "http",
+                    "host": [
+                        "127",
+                        "0",
+                        "0",
+                        "1"
+                    ],
+                    "port": "8000",
+                    "path": [
+                        ""
+                    ]
+                }
+            },
+            "response": []
+        },
+        {
+            "name": "1. Step 1: OCR (Text)",
+            "request": {
+                "method": "POST",
+                "header": [
+                    {
+                        "key": "Content-Type",
+                        "value": "application/json",
+                        "type": "text"
+                    }
+                ],
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n    \"text\": \"Book dentist next Friday at 3pm\"\n}"
+                },
+                "url": {
+                    "raw": "http://127.0.0.1:8000/api/step1/ocr",
+                    "protocol": "http",
+                    "host": [
+                        "127",
+                        "0",
+                        "0",
+                        "1"
+                    ],
+                    "port": "8000",
+                    "path": [
+                        "api",
+                        "step1",
+                        "ocr"
+                    ]
+                }
+            },
+            "response": []
+        },
+        {
+            "name": "2. Step 2: Entity Extraction",
+            "request": {
+                "method": "POST",
+                "header": [
+                    {
+                        "key": "Content-Type",
+                        "value": "application/json",
+                        "type": "text"
+                    }
+                ],
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n    \"raw_text\": \"Book dentist next Friday at 3pm\",\n    \"confidence\": 0.90\n}"
+                },
+                "url": {
+                    "raw": "http://127.0.0.1:8000/api/step2/extract-entities",
+                    "protocol": "http",
+                    "host": [
+                        "127",
+                        "0",
+                        "0",
+                        "1"
+                    ],
+                    "port": "8000",
+                    "path": [
+                        "api",
+                        "step2",
+                        "extract-entities"
+                    ]
+                }
+            },
+            "response": []
+        },
+        {
+            "name": "3. Step 3: Normalization",
+            "request": {
+                "method": "POST",
+                "header": [
+                    {
+                        "key": "Content-Type",
+                        "value": "application/json",
+                        "type": "text"
+                    }
+                ],
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n    \"entities\": {\n        \"date_phrase\": \"next Friday\",\n        \"time_phrase\": \"3pm\",\n        \"department\": \"dentist\"\n    },\n    \"entities_confidence\": 0.85\n}"
+                },
+                "url": {
+                    "raw": "http://127.0.0.1:8000/api/step3/normalize",
+                    "protocol": "http",
+                    "host": [
+                        "127",
+                        "0",
+                        "0",
+                        "1"
+                    ],
+                    "port": "8000",
+                    "path": [
+                        "api",
+                        "step3",
+                        "normalize"
+                    ]
+                }
+            },
+            "response": []
+        },
+        {
+            "name": "4. Final Pipeline (Text)",
+            "request": {
+                "method": "POST",
+                "header": [
+                    {
+                        "key": "Content-Type",
+                        "value": "application/json",
+                        "type": "text"
+                    }
+                ],
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n    \"text\": \"Book dentist next Friday at 3pm\"\n}"
+                },
+                "url": {
+                    "raw": "http://127.0.0.1:8000/api/appointment/process",
+                    "protocol": "http",
+                    "host": [
+                        "127",
+                        "0",
+                        "0",
+                        "1"
+                    ],
+                    "port": "8000",
+                    "path": [
+                        "api",
+                        "appointment",
+                        "process"
+                    ]
+                }
+            },
+            "response": []
+        }
+    ]
+}

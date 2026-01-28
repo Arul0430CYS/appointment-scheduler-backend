@@ -1,0 +1,134 @@
+﻿ {
+  "health_check": {
+    "description": "Test if API is running",
+    "endpoint": "GET /",
+    "curl": "curl http://localhost:8000/",
+    "powershell": "Invoke-RestMethod -Uri http://localhost:8000/"
+  },
+  "test_1_basic_appointment": {
+    "description": "Basic dentist appointment - Full Pipeline",
+    "endpoint": "POST /api/appointment/process",
+    "curl": "curl -X POST http://localhost:8000/api/appointment/process -H 'Content-Type: application/json' -d '{\"text\": \"Book dentist next Friday at 3pm\"}'",
+    "powershell": "Invoke-RestMethod -Uri http://localhost:8000/api/appointment/process -Method POST -ContentType 'application/json' -Body '{\"text\": \"Book dentist next Friday at 3pm\"}'",
+    "body": {
+      "text": "Book dentist next Friday at 3pm"
+    },
+    "expected_response": {
+      "step4_final": {
+        "appointment": {
+          "department": "Dentistry",
+          "date": "2025-01-31",
+          "time": "15:00",
+          "tz": "Asia/Kolkata"
+        },
+        "status": "ok"
+      }
+    }
+  },
+  "test_2_cardiology": {
+    "description": "Cardiology appointment with different time format",
+    "endpoint": "POST /api/appointment/process",
+    "curl": "curl -X POST http://localhost:8000/api/appointment/process -H 'Content-Type: application/json' -d '{\"text\": \"Schedule cardiology appointment tomorrow at 2:30 PM\"}'",
+    "powershell": "Invoke-RestMethod -Uri http://localhost:8000/api/appointment/process -Method POST -ContentType 'application/json' -Body '{\"text\": \"Schedule cardiology appointment tomorrow at 2:30 PM\"}'",
+    "body": {
+      "text": "Schedule cardiology appointment tomorrow at 2:30 PM"
+    }
+  },
+  "test_3_today_appointment": {
+    "description": "Same day appointment",
+    "endpoint": "POST /api/appointment/process",
+    "curl": "curl -X POST http://localhost:8000/api/appointment/process -H 'Content-Type: application/json' -d '{\"text\": \"Book orthopedic today at 10am\"}'",
+    "powershell": "Invoke-RestMethod -Uri http://localhost:8000/api/appointment/process -Method POST -ContentType 'application/json' -Body '{\"text\": \"Book orthopedic today at 10am\"}'",
+    "body": {
+      "text": "Book orthopedic today at 10am"
+    }
+  },
+  "test_4_step1_ocr": {
+    "description": "Test Step 1: OCR/Text Extraction only",
+    "endpoint": "POST /api/step1/ocr",
+    "curl": "curl -X POST http://localhost:8000/api/step1/ocr -H 'Content-Type: application/json' -d '{\"text\": \"Book dentist next Friday at 3pm\"}'",
+    "powershell": "Invoke-RestMethod -Uri http://localhost:8000/api/step1/ocr -Method POST -ContentType 'application/json' -Body '{\"text\": \"Book dentist next Friday at 3pm\"}'",
+    "body": {
+      "text": "Book dentist next Friday at 3pm"
+    }
+  },
+  "test_5_step2_entities": {
+    "description": "Test Step 2: Entity Extraction only",
+    "endpoint": "POST /api/step2/extract-entities",
+    "curl": "curl -X POST http://localhost:8000/api/step2/extract-entities -H 'Content-Type: application/json' -d '{\"raw_text\": \"Book dentist next Friday at 3pm\", \"confidence\": 0.9}'",
+    "powershell": "Invoke-RestMethod -Uri http://localhost:8000/api/step2/extract-entities -Method POST -ContentType 'application/json' -Body '{\"raw_text\": \"Book dentist next Friday at 3pm\", \"confidence\": 0.9}'",
+    "body": {
+      "raw_text": "Book dentist next Friday at 3pm",
+      "confidence": 0.9
+    }
+  },
+  "test_6_step3_normalize": {
+    "description": "Test Step 3: Date/Time Normalization only",
+    "endpoint": "POST /api/step3/normalize",
+    "curl": "curl -X POST http://localhost:8000/api/step3/normalize -H 'Content-Type: application/json' -d '{\"entities\": {\"date_phrase\": \"next Friday\", \"time_phrase\": \"3pm\", \"department\": \"dentist\"}, \"entities_confidence\": 0.85}'",
+    "powershell": "Invoke-RestMethod -Uri http://localhost:8000/api/step3/normalize -Method POST -ContentType 'application/json' -Body '{\"entities\": {\"date_phrase\": \"next Friday\", \"time_phrase\": \"3pm\", \"department\": \"dentist\"}, \"entities_confidence\": 0.85}'",
+    "body": {
+      "entities": {
+        "date_phrase": "next Friday",
+        "time_phrase": "3pm",
+        "department": "dentist"
+      },
+      "entities_confidence": 0.85
+    }
+  },
+  "test_7_guardrail_missing_time": {
+    "description": "Guardrail Test: Missing time (should fail)",
+    "endpoint": "POST /api/appointment/process",
+    "curl": "curl -X POST http://localhost:8000/api/appointment/process -H 'Content-Type: application/json' -d '{\"text\": \"Book dentist appointment\"}'",
+    "powershell": "Invoke-RestMethod -Uri http://localhost:8000/api/appointment/process -Method POST -ContentType 'application/json' -Body '{\"text\": \"Book dentist appointment\"}'",
+    "body": {
+      "text": "Book dentist appointment"
+    },
+    "expected_error": {
+      "status": "needs_clarification",
+      "message": "Could not extract date or time from the input"
+    }
+  },
+  "test_8_guardrail_ambiguous": {
+    "description": "Guardrail Test: Ambiguous request (should fail)",
+    "endpoint": "POST /api/appointment/process",
+    "curl": "curl -X POST http://localhost:8000/api/appointment/process -H 'Content-Type: application/json' -d '{\"text\": \"Book appointment sometime next week\"}'",
+    "powershell": "Invoke-RestMethod -Uri http://localhost:8000/api/appointment/process -Method POST -ContentType 'application/json' -Body '{\"text\": \"Book appointment sometime next week\"}'",
+    "body": {
+      "text": "Book appointment sometime next week"
+    },
+    "expected_error": {
+      "status": "needs_clarification"
+    }
+  },
+  "test_9_image_upload": {
+    "description": "Test image upload with OCR",
+    "endpoint": "POST /api/appointment/process-image",
+    "curl": "curl -X POST http://localhost:8000/api/appointment/process-image -F 'file=@appointment_note.jpg'",
+    "powershell": "Invoke-RestMethod -Uri http://localhost:8000/api/appointment/process-image -Method POST -Form @{file=Get-Item 'appointment_note.jpg'}",
+    "note": "Replace 'appointment_note.jpg' with actual image file path"
+  },
+  "test_10_different_departments": {
+    "description": "Test various medical departments",
+    "tests": [
+      {
+        "department": "Dermatology",
+        "text": "Book skin checkup tomorrow at 11am"
+      },
+      {
+        "department": "Neurology", 
+        "text": "Schedule neuro appointment next Monday at 9:00"
+      },
+      {
+        "department": "Ophthalmology",
+        "text": "Eye exam next Tuesday at 4pm"
+      }
+    ]
+  },
+  "interactive_docs": {
+    "description": "Interactive API documentation",
+    "swagger_ui": "http://localhost:8000/docs",
+    "redoc": "http://localhost:8000/redoc",
+    "openapi_json": "http://localhost:8000/openapi.json"
+  }
+}
